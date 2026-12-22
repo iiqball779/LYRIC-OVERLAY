@@ -1,0 +1,1856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lyric Appearance</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      color-scheme: dark;
+      --page: #10090b;
+      --panel: rgba(31, 13, 17, 0.88);
+      --panel-raised: rgba(48, 20, 26, 0.9);
+      --panel-soft: rgba(13, 8, 10, 0.52);
+      --line: rgba(255, 224, 228, 0.1);
+      --text: #fff5f5;
+      --muted: #bda7ab;
+      --accent: #f22f40;
+      --accent-strong: #ff4654;
+      --accent-soft: rgba(242, 47, 64, 0.16);
+    }
+
+    html {
+      min-width: 760px;
+      min-height: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-width: 760px;
+      min-height: 100vh;
+      overflow: hidden;
+      padding: 14px;
+      background:
+        radial-gradient(ellipse at 10% 0%, rgba(116, 22, 36, 0.42), transparent 42%),
+        radial-gradient(ellipse at 96% 100%, rgba(15, 77, 48, 0.16), transparent 34%),
+        var(--page);
+      color: var(--text);
+      font: 13px "Segoe UI", system-ui, sans-serif;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: -0.035em;
+    }
+
+    .intro {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 54px minmax(0, 1fr);
+      gap: 12px;
+      min-height: calc(100vh - 28px);
+      padding: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 228, 230, 0.1);
+      border-radius: 22px;
+      background:
+        linear-gradient(135deg, rgba(97, 22, 33, 0.72), rgba(44, 16, 21, 0.88) 45%, rgba(26, 14, 17, 0.94)),
+        #1c0c10;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.38), inset 0 1px rgba(255, 255, 255, 0.06);
+    }
+
+    .rail {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 6px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(14, 7, 9, 0.64);
+    }
+
+    .rail-logo,
+    .rail-active {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 12px;
+    }
+
+    .rail-logo {
+      background: linear-gradient(145deg, #ff4654, #a9162a);
+      color: #fff;
+      font-size: 17px;
+      font-weight: 900;
+      box-shadow: 0 7px 20px rgba(242, 47, 64, 0.24);
+    }
+
+    .rail-divider {
+      width: 24px;
+      height: 1px;
+      background: var(--line);
+    }
+
+    .rail-active {
+      border: 1px solid rgba(255, 94, 105, 0.26);
+      background: var(--accent-soft);
+      color: #ff6470;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .rail-caption {
+      margin-top: 2px;
+      color: #896f74;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      writing-mode: vertical-rl;
+    }
+
+    .app-main {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      border: 1px solid rgba(255, 228, 230, 0.08);
+      border-radius: 17px;
+      background: rgba(20, 10, 13, 0.58);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 16px 20px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .eyebrow,
+    .panel-kicker {
+      color: #db8188;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .topbar .eyebrow {
+      margin-bottom: 3px;
+    }
+
+    .live-badge,
+    .preview-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 10px;
+      border: 1px solid rgba(255, 94, 105, 0.2);
+      border-radius: 999px;
+      background: rgba(242, 47, 64, 0.1);
+      color: #ffd9dc;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ff4654;
+      box-shadow: 0 0 10px rgba(255, 70, 84, 0.8);
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 14px;
+      min-width: 0;
+      min-height: 0;
+      padding: 14px;
+    }
+
+    .settings-column {
+      display: flex;
+      min-width: 0;
+      min-height: 0;
+      flex-direction: column;
+      gap: 11px;
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding-right: 4px;
+      scrollbar-color: rgba(242, 47, 64, 0.42) transparent;
+      scrollbar-width: thin;
+    }
+
+    .panel,
+    .preview-panel {
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--panel);
+      box-shadow: inset 0 1px rgba(255, 255, 255, 0.025);
+    }
+
+    .panel-heading,
+    .preview-heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .panel-heading h2,
+    .preview-heading h2 {
+      margin: 4px 0 0;
+      color: var(--text);
+      font-size: 14px;
+      letter-spacing: -0.015em;
+    }
+
+    .panel-index {
+      color: #866a70;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+
+    .control {
+      min-width: 0;
+      margin: 0;
+    }
+
+    .control + .control {
+      margin-top: 13px;
+    }
+
+    label,
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+      color: #f7e9eb;
+      font-weight: 650;
+    }
+
+    .hint {
+      display: block;
+      margin-top: 6px;
+      color: #ac969a;
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 1.45;
+    }
+
+    .hint[hidden] {
+      display: none;
+    }
+
+    select,
+    input[type="range"] {
+      width: 100%;
+    }
+
+    select {
+      min-height: 38px;
+      padding: 8px 11px;
+      border: 1px solid rgba(255, 224, 228, 0.14);
+      border-radius: 9px;
+      background: #190d10;
+      color: var(--text);
+      font: inherit;
+    }
+
+    select:focus-visible,
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid rgba(255, 90, 103, 0.75);
+      outline-offset: 2px;
+    }
+
+    input[type="range"] {
+      accent-color: var(--accent);
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .style-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .style-actions button {
+      width: 100%;
+    }
+
+    .style-actions button[aria-pressed="true"] {
+      border-color: rgba(255, 194, 104, 0.4);
+      color: #ffd28b;
+      background: rgba(255, 194, 104, 0.08);
+    }
+
+    input[type="color"] {
+      width: 48px;
+      height: 36px;
+      padding: 2px;
+      border: 1px solid rgba(255, 224, 228, 0.16);
+      border-radius: 9px;
+      background: #190d10;
+      cursor: pointer;
+    }
+
+    button {
+      min-height: 36px;
+      padding: 8px 11px;
+      border: 1px solid rgba(255, 224, 228, 0.14);
+      border-radius: 9px;
+      background: rgba(54, 27, 33, 0.9);
+      color: #f8e9eb;
+      font: inherit;
+      cursor: pointer;
+      transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+    }
+
+    button:hover {
+      border-color: rgba(255, 105, 116, 0.4);
+      background: rgba(81, 31, 40, 0.95);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .toggle {
+      justify-content: flex-start;
+      margin: 0;
+      font-weight: 550;
+    }
+
+    .toggle input[type="checkbox"] {
+      position: relative;
+      flex: 0 0 auto;
+      width: 36px;
+      height: 21px;
+      margin: 0;
+      appearance: none;
+      border: 1px solid rgba(255, 224, 228, 0.16);
+      border-radius: 999px;
+      background: #40272c;
+      cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease;
+    }
+
+    .toggle input[type="checkbox"]::after {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #d9c6c9;
+      content: "";
+      transition: transform 150ms ease, background 150ms ease;
+    }
+
+    .toggle input[type="checkbox"]:checked {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+
+    .toggle input[type="checkbox"]:checked::after {
+      transform: translateX(15px);
+      background: #fff;
+    }
+
+    .option-grid,
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .option-card {
+      min-width: 0;
+      padding: 11px;
+      border: 1px solid rgba(255, 224, 228, 0.08);
+      border-radius: 11px;
+      background: var(--panel-soft);
+    }
+
+    .option-card .hint {
+      margin-left: 46px;
+      font-size: 11px;
+    }
+
+    #custom-controls {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--panel-raised);
+    }
+
+    #custom-controls > strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+
+    #custom-controls .control {
+      margin-top: 13px;
+    }
+
+    #custom-controls[hidden] {
+      display: none;
+    }
+
+    .toggle-panel {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .toggle-panel .panel-heading {
+      grid-column: 1 / -1;
+      margin-bottom: 0;
+    }
+
+    .toggle-panel > .hint {
+      grid-column: 1 / -1;
+    }
+
+    .preview-column {
+      min-width: 0;
+    }
+
+    .preview-frame {
+      position: relative;
+      display: flex;
+      min-height: 330px;
+      flex: 1 1 auto;
+      overflow: hidden;
+      border-radius: 13px;
+      background: #09070a;
+    }
+
+    .preview-panel {
+      position: sticky;
+      top: 0;
+      display: flex;
+      min-height: 100%;
+      flex-direction: column;
+      padding: 14px;
+      background: rgba(20, 10, 13, 0.78);
+    }
+
+    .preview-heading {
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .preview-status {
+      padding: 6px 8px;
+      font-size: 9px;
+    }
+
+    .preview {
+      position: relative;
+      display: grid;
+      width: 100%;
+      height: 100%;
+      min-height: 330px;
+      place-items: center;
+      margin: 0;
+      padding: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 224, 228, 0.12);
+      border-radius: 13px;
+      background:
+        radial-gradient(ellipse at center, rgba(124, 58, 237, 0.18), transparent 70%),
+        #09070a;
+      text-align: center;
+      font-weight: 800;
+      text-shadow: 0 3px 12px #000;
+      overflow-wrap: anywhere;
+    }
+
+    .preview-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 11px 1px 12px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .preview-footer strong {
+      max-width: 64%;
+      overflow: hidden;
+      color: #f4dfe2;
+      font-weight: 650;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    #preview-on-overlay {
+      min-height: 40px;
+      border-color: rgba(255, 70, 84, 0.35);
+      background: linear-gradient(135deg, #e52b3c, #aa182d);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    #preview-on-overlay:hover {
+      background: linear-gradient(135deg, #ff4654, #c41d34);
+    }
+
+    #save-status {
+      min-height: 18px;
+      margin: 0;
+      padding: 2px 3px 0;
+      color: #a8d7b7;
+      font-size: 11px;
+    }
+
+    @media (max-width: 900px) {
+      .workspace-grid {
+        grid-template-columns: minmax(0, 1fr);
+        overflow-y: auto;
+      }
+
+      .settings-column {
+        overflow: visible;
+      }
+
+      .preview-column {
+        min-height: 300px;
+      }
+
+      .preview-panel {
+        min-height: 390px;
+      }
+
+      .preview {
+        min-height: 260px;
+      }
+
+      .preview-frame {
+        min-height: 260px;
+      }
+    }
+
+    @media (max-height: 660px) and (min-width: 901px) {
+      .topbar {
+        padding-top: 11px;
+        padding-bottom: 10px;
+      }
+
+      .workspace-grid {
+        padding-top: 10px;
+        padding-bottom: 10px;
+      }
+
+      .preview {
+        min-height: 250px;
+      }
+    }
+
+    .preview.style-ribbon-path {
+      text-shadow: 0 0 10px rgba(96, 165, 250, 0.9);
+    }
+
+    .preview.style-kaleidoscope {
+      text-shadow: 2px 0 rgba(217, 70, 239, 0.8), -2px 0 rgba(34, 211, 238, 0.8), 0 0 12px rgba(192, 132, 252, 0.7);
+    }
+
+    .preview.style-glitter-foil {
+      background: linear-gradient(110deg, #34270b, #b88928, #fff4bb, #805b10, #fff9dc, #34270b);
+      background-size: 220% 100%;
+      text-shadow: 0 0 8px rgba(255, 244, 187, 0.65);
+    }
+
+    .preview.style-chat-pop {
+      border: 1px solid #fff;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #fff, #dbeafe);
+      box-shadow: 0 3px 0 #94a3b8, 0 8px 18px rgba(0, 0, 0, 0.35);
+      text-shadow: none;
+    }
+
+    .preview.style-sticker-peel {
+      border-color: #fff;
+      background: linear-gradient(145deg, #fff, #f8fafc 72%, #dbeafe);
+      box-shadow: 0 3px 0 rgba(148, 163, 184, 0.85), 0 8px 18px rgba(0, 0, 0, 0.35);
+      text-shadow: none;
+    }
+
+    .preview.style-disco-facets {
+      background: linear-gradient(120deg, #164e63, #6b21a8, #854d0e, #164e63);
+      text-shadow: 0 0 9px rgba(103, 232, 249, 0.9);
+    }
+
+    .preview.style-marquee-frame {
+      border-color: #facc15;
+      outline: 1px solid rgba(250, 204, 21, 0.45);
+      box-shadow: inset 0 0 16px rgba(250, 204, 21, 0.18), 0 0 10px rgba(250, 204, 21, 0.2);
+      text-shadow: 0 0 8px rgba(250, 204, 21, 0.85);
+    }
+
+    .preview.style-dadaist-cutup {
+      font-family: Georgia, "Times New Roman", serif;
+      text-align: left;
+      text-shadow: 2px 2px #fda4af, -2px -1px #93c5fd;
+    }
+
+    .preview.style-ransom-stop-motion {
+      border-color: #d6c6a9;
+      background: #e8dcc0;
+      color: #241d17;
+      font-family: Georgia, "Times New Roman", serif;
+      text-shadow: 1px 1px #fff;
+    }
+
+    .preview.style-erasure-page,
+    .preview.style-archival-clippings {
+      border-color: #c8bda7;
+      background: repeating-linear-gradient(to bottom, #f4ecd8 0 20px, #d6d0c3 21px, #f4ecd8 22px);
+      color: #292521;
+      font-family: Georgia, "Times New Roman", serif;
+      text-shadow: none;
+    }
+
+    .preview.style-camera-null-swing,
+    .preview.style-dark-chromatic-glow {
+      text-shadow: 2px 0 rgba(244, 63, 94, 0.8), -2px 0 rgba(34, 211, 238, 0.8), 0 0 12px #0f172a;
+    }
+
+    .preview.style-script-serif {
+      font-family: "Segoe Script", "Brush Script MT", cursive;
+      font-style: italic;
+    }
+
+    .preview.style-stacked-swiss {
+      justify-items: start;
+      background: linear-gradient(90deg, #f3f4f6 0 45%, transparent 45%);
+      color: #111827;
+      text-align: left;
+      text-transform: uppercase;
+    }
+
+    .preview.style-wide-title-sequence {
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+    }
+
+    .preview.style-depth-masked {
+      text-shadow: 2px 2px #020617, -2px -2px #67e8f9;
+    }
+
+    .preview.style-35mm-halation {
+      color: #fff3e0;
+      text-shadow: 0 0 5px #fff, 0 0 12px #fb923c, 0 0 22px #dc2626;
+    }
+
+    .preview.style-rack-focus {
+      text-shadow: 0 0 8px rgba(255, 255, 255, 0.8), 0 0 16px #94a3b8;
+    }
+
+    .preview.style-world-callout,
+    .preview.style-diegetic-hud {
+      border-left: 2px solid #67e8f9;
+      background: linear-gradient(90deg, rgba(8, 47, 73, 0.75), #030712);
+      color: #e0f2fe;
+      font-family: Consolas, "Courier New", monospace;
+    }
+
+    .preview.style-letterbox {
+      border-top: 12px solid #030407;
+      border-bottom: 12px solid #030407;
+      font-size: 0.85em;
+    }
+
+    .preview.style-chapter-slate {
+      border-color: #475569;
+      background: radial-gradient(ellipse at center, #111827, #05070c 75%);
+      color: #f8fafc;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .preview.style-rain-glass {
+      border-color: rgba(226, 242, 255, 0.45);
+      background: linear-gradient(145deg, rgba(148, 163, 184, 0.2), #0f172a);
+      color: #e7f2f7;
+      text-shadow: 0 0 8px #bae6fd, 0 2px 8px #020617;
+    }
+
+    .preview.style-venetian-noir {
+      background: repeating-linear-gradient(to bottom, #f8fafc 0 12px, #020617 13px 22px);
+      color: #f8fafc;
+      text-shadow: 0 0 8px #fff, 0 2px 8px #000;
+    }
+
+    .preview.style-slow-shutter {
+      color: #f8fafc;
+      text-shadow: 2px 0 rgba(244, 63, 94, 0.9), -2px 0 rgba(34, 211, 238, 0.9), 0 0 12px #fff;
+    }
+
+    .preview.style-candlelight-vignette {
+      background: radial-gradient(ellipse at center, #7c3d17, #17100c 55%, #020617 100%);
+      color: #f4e3c2;
+      text-shadow: 0 0 8px #fdba74, 0 2px 9px #000;
+    }
+
+    .preview.style-orbit-drift {
+      position: relative;
+      isolation: isolate;
+      color: #e0f2fe;
+      text-shadow: 0 0 8px rgba(125, 211, 252, 0.82), 0 2px 8px #020617;
+      animation: previewOrbitFloat 4.6s ease-in-out infinite;
+    }
+
+    .preview.style-orbit-drift::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 18% 8%;
+      border: 1px solid rgba(125, 211, 252, 0.42);
+      border-radius: 50%;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+      pointer-events: none;
+      animation: previewOrbitRing 9s linear infinite;
+    }
+
+    .preview.style-orbit-drift::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #e0f2fe;
+      box-shadow: 0 0 8px 2px rgba(56, 189, 248, 0.85);
+      pointer-events: none;
+      animation: previewOrbitSatellite 3.4s linear infinite;
+    }
+
+    .preview.animation-disabled.style-orbit-drift,
+    .preview.animation-disabled.style-orbit-drift::before,
+    .preview.animation-disabled.style-orbit-drift::after {
+      animation: none !important;
+    }
+
+    .preview.effects-disabled.style-orbit-drift::before,
+    .preview.effects-disabled.style-orbit-drift::after {
+      display: none !important;
+    }
+
+    @keyframes previewOrbitFloat {
+      0%, 100% { transform: translateY(0) rotate(-0.4deg); }
+      50% { transform: translateY(-4px) rotate(0.4deg); }
+    }
+
+    @keyframes previewOrbitRing {
+      to { transform: rotate(348deg); }
+    }
+
+    @keyframes previewOrbitSatellite {
+      from { transform: rotate(0deg) translateX(32px); }
+      to { transform: rotate(360deg) translateX(32px); }
+    }
+
+    .preview.style-kinetic-callout {
+      position: relative;
+      isolation: isolate;
+      color: #f8fafc;
+      text-shadow: 0 0 8px rgba(125, 211, 252, 0.78), 0 2px 8px #020617;
+      background: radial-gradient(ellipse at center, rgba(124, 58, 237, 0.18), transparent 70%), #030712;
+    }
+
+    .preview .kinetic-callout-svg {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .preview .kinetic-callout-route {
+      fill: none;
+      stroke: rgba(103, 232, 249, 0.35);
+      stroke-width: 1.2;
+      stroke-dasharray: 0.012 0.018;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .preview .kinetic-callout-leader {
+      fill: none;
+      stroke: rgba(165, 243, 252, 0.9);
+      stroke-width: 1.2;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .preview .kinetic-callout-dot {
+      fill: #a5f3fc;
+    }
+
+    .preview .kinetic-callout-label {
+      fill: #e0f2fe;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-weight: 800;
+      letter-spacing: 1.1px;
+      paint-order: stroke;
+      stroke: rgba(2, 6, 23, 0.88);
+      stroke-linejoin: round;
+      stroke-width: 4px;
+    }
+
+    .preview .kinetic-callout-main {
+      position: relative;
+      z-index: 2;
+      font-weight: 900;
+    }
+
+    .preview.effects-disabled .kinetic-callout-svg {
+      visibility: hidden;
+    }
+
+    .preview.style-right-callout {
+      display: block;
+      overflow: hidden;
+      background: radial-gradient(ellipse at center, rgba(8, 47, 73, 0.45), #030712 78%);
+      color: #f8fafc;
+    }
+
+    .preview.style-right-callout .right-callout-node {
+      position: absolute;
+      right: var(--rc-right, 6%);
+      top: var(--rc-top, 50%);
+      max-width: 44%;
+      padding: 0.14em 0.42em;
+      border-right: 2px solid rgba(165, 243, 252, 0.9);
+      border-radius: 3px;
+      background: linear-gradient(270deg, rgba(2, 6, 23, 0.62), rgba(2, 6, 23, 0.08));
+      color: #f8fafc;
+      font-size: clamp(14px, 1.8vw, 22px);
+      font-weight: 800;
+      line-height: 1.1;
+      text-align: right;
+      text-shadow: 0 0 8px rgba(103, 232, 249, 0.72), 0 2px 8px rgba(0, 0, 0, 0.95);
+      transform-origin: right center;
+      animation: previewRightCalloutIn 0.36s cubic-bezier(0.2, 0.9, 0.25, 1.1) both;
+      animation-delay: var(--rc-delay, 0ms);
+    }
+
+    .preview.style-right-callout .right-callout-node::before {
+      content: "";
+      position: absolute;
+      right: -2.2em;
+      top: 50%;
+      width: 1.8em;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(165, 243, 252, 0.95), rgba(165, 243, 252, 0.35));
+      transform: translateY(-50%) rotate(var(--rc-angle, 0deg));
+      transform-origin: left center;
+    }
+
+    .preview.style-right-callout .right-callout-node::after {
+      content: "";
+      position: absolute;
+      right: -2.45em;
+      top: 50%;
+      width: 0.32em;
+      height: 0.32em;
+      border-radius: 50%;
+      background: #a5f3fc;
+      box-shadow: 0 0 8px 2px rgba(34, 211, 238, 0.9);
+      transform: translateY(-50%);
+      animation: previewRightCalloutDot 1.6s ease-in-out infinite alternate;
+      animation-delay: var(--rc-delay, 0ms);
+    }
+
+    @keyframes previewRightCalloutIn {
+      0% { opacity: 0; transform: translateX(18px) scale(0.92); filter: blur(4px); }
+      100% { opacity: 1; transform: translateX(0) scale(1); filter: blur(0); }
+    }
+
+    @keyframes previewRightCalloutDot {
+      from { transform: translateY(-50%) scale(0.85); opacity: 0.75; }
+      to { transform: translateY(-50%) scale(1.25); opacity: 1; }
+    }
+
+    .preview.animation-disabled.style-right-callout .right-callout-node,
+    .preview.animation-disabled.style-right-callout .right-callout-node::after {
+      animation: none !important;
+    }
+
+    .preview.effects-disabled.style-right-callout .right-callout-node {
+      background: none;
+      border-right: none;
+      text-shadow: none !important;
+    }
+
+    .preview.effects-disabled.style-right-callout .right-callout-node::before,
+    .preview.effects-disabled.style-right-callout .right-callout-node::after {
+      display: none !important;
+    }
+
+    .preview.style-stacked-echo {
+      display: block;
+      overflow: hidden;
+      background: radial-gradient(ellipse at center, rgba(30, 41, 59, 0.46), #030712 78%);
+    }
+
+    .preview.style-stacked-echo .stacked-echo-column {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.16em;
+      pointer-events: none;
+    }
+
+    .preview.style-stacked-echo .stacked-echo-ghost {
+      color: transparent;
+      font-size: clamp(24px, 5vw, 48px);
+      font-weight: 900;
+      line-height: 0.88;
+      letter-spacing: -0.04em;
+      opacity: 0.5;
+      text-transform: uppercase;
+      -webkit-text-stroke: 1px rgba(255, 255, 255, 0.25);
+      transform: skewX(-6deg) rotate(-1.5deg);
+    }
+
+    .preview.style-stacked-echo .stacked-echo-hero-wrap {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 10px;
+    }
+
+    .preview.style-stacked-echo .stacked-echo-hero {
+      color: #f3f4f6;
+      font-size: clamp(34px, 7vw, 72px);
+      font-weight: 950;
+      line-height: 0.9;
+      letter-spacing: -0.045em;
+      text-transform: uppercase;
+      text-shadow: 0 6px 18px rgba(0, 0, 0, 0.75);
+      transform: skewX(-6deg) rotate(-1.5deg);
+    }
+
+    .preview.style-stacked-echo .stacked-echo-underline {
+      width: 104%;
+      height: 4px;
+      margin-top: 4px;
+      background: #ef233c;
+      transform: skewX(-12deg) rotate(-1.5deg);
+    }
+
+    .preview.style-stacked-echo .stacked-echo-caption {
+      position: absolute;
+      right: 6%;
+      bottom: 8%;
+      left: 6%;
+      overflow: hidden;
+      color: rgba(255, 255, 255, 0.92);
+      font-size: clamp(10px, 1.4vw, 14px);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-align: center;
+      text-overflow: ellipsis;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .preview.effects-disabled.style-stacked-echo .stacked-echo-column,
+    .preview.effects-disabled.style-stacked-echo .stacked-echo-underline {
+      display: none;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="rail" aria-label="Lyric overlay">
+      <div class="rail-logo" aria-hidden="true">L</div>
+      <div class="rail-divider" aria-hidden="true"></div>
+      <div class="rail-active" aria-hidden="true">♫</div>
+      <span class="rail-caption">LYRICS</span>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">LYRIC OVERLAY / STUDIO</div>
+          <h1>Lyric appearance</h1>
+          <p class="intro">Shape how each line moves, feels, and lands on screen.</p>
+        </div>
+        <div class="live-badge"><span class="status-dot"></span> LIVE SETTINGS</div>
+      </header>
+
+      <div class="workspace-grid">
+        <main class="settings-column" aria-label="Lyric appearance controls">
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <div class="panel-kicker">ANIMATION &amp; TIMING</div>
+                <h2>Choose your motion</h2>
+              </div>
+              <span class="panel-index">01</span>
+            </div>
+
+            <div class="control">
+              <label for="style">Animation style</label>
+              <select id="style">
+      <optgroup label="Graphic &amp; editorial">
+        <option value="23">Swiss grid reveal</option>
+        <option value="24">Brutalist cut</option>
+        <option value="25">Minimalist editorial</option>
+        <option value="26">Anti-design jolt</option>
+        <option value="27">Acid starburst</option>
+      </optgroup>
+      <optgroup label="Retro &amp; material">
+        <option value="28">Y2K chrome</option>
+        <option value="29">Inflated bubble</option>
+        <option value="30">CRT / VHS scan</option>
+        <option value="31">Synthwave horizon</option>
+        <option value="32">Brush lettering</option>
+        <option value="33">Zine collage</option>
+      </optgroup>
+      <optgroup label="Cards, captions &amp; cinema">
+        <option value="34">Cue-card flip</option>
+        <option value="35">Comic speech bubble</option>
+        <option value="36">Perspective crawl</option>
+        <option value="37">Karaoke fill / wipe</option>
+        <option value="38">Classic title reveal</option>
+      </optgroup>
+      <optgroup label="Physical &amp; analog craft">
+        <option value="39">Ransom-note collage</option>
+        <option value="40">Letterpress ink stamp</option>
+        <option value="41">Neon tube warm-up</option>
+        <option value="42">Embroidered thread</option>
+        <option value="43">Origami fold</option>
+        <option value="44">Shadow gobo projection</option>
+        <option value="45">Water shimmer</option>
+        <option value="46">Particle gather</option>
+      </optgroup>
+      <optgroup label="Mechanical &amp; display hardware">
+        <option value="47">Split-flap board</option>
+        <option value="48">LED dot matrix</option>
+        <option value="49">Flip-dot display</option>
+        <option value="50">Teletext broadcast</option>
+        <option value="51">Thermal receipt print</option>
+        <option value="52">Odometer reel</option>
+      </optgroup>
+      <optgroup label="Cultural &amp; script-driven">
+        <option value="53">Vertical column flow</option>
+        <option value="54">Calligraphic brush</option>
+        <option value="55">Woodblock poster</option>
+      </optgroup>
+      <optgroup label="Compositional &amp; illusion">
+        <option value="56">ASCII glow</option>
+        <option value="57">Cutout stencil</option>
+      </optgroup>
+      <optgroup label="Quiet &amp; melancholic">
+        <option value="58">Quiet confession</option>
+        <option value="59">Soft memory ripple</option>
+        <option value="60">Smoke dissolve at phrase end</option>
+        <option value="61">Ink bleed memory</option>
+        <option value="62">Warm VHS memory</option>
+        <option value="63">Slow typewriter confession</option>
+      </optgroup>
+      <optgroup label="Motion, pop &amp; stage">
+        <option value="64">Ribbon / path-follow</option>
+        <option value="65">Kaleidoscope mirror</option>
+        <option value="66">Glitter / foil shimmer</option>
+        <option value="67">UI chat notification</option>
+        <option value="68">Polaroid sticker peel</option>
+        <option value="69">Disco-ball facets</option>
+        <option value="70">Marquee border frame</option>
+      </optgroup>
+      <optgroup label="Experimental, cinematic &amp; broadcast">
+        <option value="71">Dadaist cut-up</option>
+        <option value="72">Ransom-note stop-motion</option>
+        <option value="73">Blackout / erasure page</option>
+        <option value="74">Archival clipping sheets</option>
+        <option value="75">3D camera-null swing</option>
+        <option value="76">Script-and-serif contrast</option>
+        <option value="77">Dark chromatic glow</option>
+        <option value="78">Stacked Swiss blocks</option>
+        <option value="79">Wide-tracked title sequence</option>
+        <option value="80">Depth-mask subject (simulated)</option>
+        <option value="81">35mm halation &amp; flare</option>
+        <option value="82">Rack-focus fade</option>
+        <option value="83">World-tracked 3D callout (simulated)</option>
+        <option value="84">Letterbox bar subtitles</option>
+        <option value="85">Diegetic HUD overlay</option>
+        <option value="86">Full-frame chapter slate</option>
+      </optgroup>
+      <optgroup label="Low-light &amp; film">
+        <option value="87">Rain-glass condensation</option>
+        <option value="88">Venetian-blind noir</option>
+        <option value="89">Slow-shutter ghost echo</option>
+        <option value="90">Low-key candlelight vignette</option>
+      </optgroup>
+      <optgroup label="Dynamic motion">
+        <option value="91">Zero-gravity orbit</option>
+        <option value="92">Kinetic callout echoes</option>
+        <option value="93">Right-side spatial callout</option>
+        <option value="94">Stacked echo callout</option>
+      </optgroup>
+              </select>
+              <span id="style-hint" class="hint" hidden></span>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <div class="panel-kicker">PRESET BEHAVIOR</div>
+                <h2>Personalize your rotation</h2>
+              </div>
+              <span class="panel-index">02</span>
+            </div>
+            <div class="option-grid">
+              <div class="option-card">
+                <label class="toggle">
+                  <input id="random-style" type="checkbox" />
+                  Randomize styles per song
+                </label>
+                <span class="hint">Choose a different preset when a new song starts.</span>
+                <div class="style-actions">
+                  <button id="favorite-style" type="button" aria-pressed="false">☆ Favorite this style</button>
+                </div>
+              </div>
+              <div class="option-card">
+                <label class="toggle">
+                  <input id="random-favorites-only" type="checkbox" />
+                  Use favorites only
+                </label>
+                <span id="favorites-hint" class="hint">Mark styles as favorites to build your rotation.</span>
+              </div>
+            </div>
+          </section>
+
+          <div id="custom-controls" class="control" hidden>
+            <strong>Custom motion</strong>
+            <span class="hint">Changes are previewed on the overlay and saved automatically.</span>
+
+            <div class="control">
+              <label for="custom-motion">Motion</label>
+              <select id="custom-motion">
+                <option value="slide">Slide</option>
+                <option value="drop">Drop</option>
+                <option value="zoom">Zoom</option>
+                <option value="flip">3D flip</option>
+                <option value="fade">Fade</option>
+                <option value="bounce">Bounce</option>
+                <option value="spin">Spin</option>
+              </select>
+            </div>
+
+            <div class="control">
+              <label for="custom-direction">Direction</label>
+              <select id="custom-direction">
+                <option value="left">From left</option>
+                <option value="right">From right</option>
+                <option value="up">From above</option>
+                <option value="down">From below</option>
+              </select>
+            </div>
+
+            <div class="control">
+              <div class="label-row">
+                <label for="custom-duration">Duration</label>
+                <span id="custom-duration-value">0.65 s</span>
+              </div>
+              <input id="custom-duration" type="range" min="0.2" max="1.5" step="0.05" value="0.65" />
+            </div>
+
+            <div class="control">
+              <div class="label-row">
+                <label for="custom-stagger">Word stagger</label>
+                <span id="custom-stagger-value">70 ms</span>
+              </div>
+              <input id="custom-stagger" type="range" min="0" max="200" step="10" value="70" />
+            </div>
+
+            <div class="control">
+              <div class="label-row">
+                <label for="custom-rotation">Rotation</label>
+                <span id="custom-rotation-value">0°</span>
+              </div>
+              <input id="custom-rotation" type="range" min="-180" max="180" step="5" value="0" />
+            </div>
+
+            <div class="control">
+              <div class="label-row">
+                <label for="custom-scale">Starting scale</label>
+                <span id="custom-scale-value">80%</span>
+              </div>
+              <input id="custom-scale" type="range" min="40" max="150" step="5" value="80" />
+            </div>
+
+            <div class="control">
+              <label for="custom-easing">Easing</label>
+              <select id="custom-easing">
+                <option value="smooth">Smooth</option>
+                <option value="spring">Spring</option>
+                <option value="snappy">Snappy</option>
+                <option value="linear">Linear</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="detail-grid">
+            <section class="panel">
+              <div class="panel-heading">
+                <div>
+                  <div class="panel-kicker">TYPE</div>
+                  <h2>Scale</h2>
+                </div>
+              </div>
+              <div class="control">
+                <div class="label-row">
+                  <label for="font-size">Font size</label>
+                  <span id="font-size-value">54 px</span>
+                </div>
+                <input id="font-size" type="range" min="28" max="80" step="1" value="54" />
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-heading">
+                <div>
+                  <div class="panel-kicker">COLOR</div>
+                  <h2>Set the tone</h2>
+                </div>
+              </div>
+              <div class="control">
+                <label for="color">Text color</label>
+                <div class="color-row">
+                  <input id="color" type="color" value="#ffffff" />
+                  <button id="default-color" type="button">Use style default</button>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <section class="panel toggle-panel">
+            <div class="panel-heading">
+              <div>
+                <div class="panel-kicker">RENDERING</div>
+                <h2>Motion &amp; effects</h2>
+              </div>
+            </div>
+            <label class="toggle">
+              <input id="animations" type="checkbox" checked />
+              Animate each lyric change
+            </label>
+            <label class="toggle">
+              <input id="effects" type="checkbox" checked />
+              Keep glow and outline effects
+            </label>
+            <p class="hint">For beat-aware motion, hover the overlay and enable Audio reactive. System sound is analyzed locally.</p>
+          </section>
+
+          <p id="save-status" role="status" aria-live="polite">Loading saved settings…</p>
+        </main>
+
+        <aside class="preview-column" aria-label="Live lyric preview">
+          <section class="preview-panel">
+            <div class="preview-heading">
+              <div>
+                <div class="eyebrow">ON-CANVAS</div>
+                <h2>Live preview</h2>
+              </div>
+              <span class="preview-status"><span class="status-dot"></span> LIVE</span>
+            </div>
+            <div id="preview-frame" class="preview-frame">
+              <div id="preview" class="preview">Waiting for current lyric…</div>
+            </div>
+            <div class="preview-footer">
+              <span>SELECTED STYLE</span>
+              <strong id="preview-style-name">Loading…</strong>
+            </div>
+            <button id="preview-on-overlay" type="button">Replay style on overlay</button>
+            <p class="hint">Changes save automatically and update the overlay.</p>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const { ipcRenderer } = require("electron");
+    const { createKineticCalloutScene } = require("./kinetic-callout-scene");
+    const { createLyricWebglEffects } = require("./lyric-webgl-effects");
+    const styleControl = document.getElementById("style");
+    const randomStyleControl = document.getElementById("random-style");
+    const favoriteStyleButton = document.getElementById("favorite-style");
+    const randomFavoritesOnlyControl = document.getElementById("random-favorites-only");
+    const favoritesHint = document.getElementById("favorites-hint");
+    const previewOnOverlayButton = document.getElementById("preview-on-overlay");
+    const sizeControl = document.getElementById("font-size");
+    const sizeValue = document.getElementById("font-size-value");
+    const colorControl = document.getElementById("color");
+    const defaultColorButton = document.getElementById("default-color");
+    const animationsControl = document.getElementById("animations");
+    const effectsControl = document.getElementById("effects");
+    const customControls = document.getElementById("custom-controls");
+    const customMotionControl = document.getElementById("custom-motion");
+    const customDirectionControl = document.getElementById("custom-direction");
+    const customDurationControl = document.getElementById("custom-duration");
+    const customStaggerControl = document.getElementById("custom-stagger");
+    const customRotationControl = document.getElementById("custom-rotation");
+    const customScaleControl = document.getElementById("custom-scale");
+    const customEasingControl = document.getElementById("custom-easing");
+    const previewFrame = document.getElementById("preview-frame");
+    const preview = document.getElementById("preview");
+    const previewStyleName = document.getElementById("preview-style-name");
+    const styleHint = document.getElementById("style-hint");
+    const saveStatus = document.getElementById("save-status");
+    const styles = [
+      "style-pop",
+      "style-neon",
+      "style-kinetic",
+      "style-typewriter",
+      "style-from-left",
+      "style-from-right",
+      "style-from-above",
+      "style-from-below",
+      "style-scramble",
+      "style-column-flip",
+      "style-word-pop",
+      "style-wave",
+      "style-fade-up",
+      "style-zoom-blur",
+      "style-spin-in",
+      "style-elastic",
+      "style-glitch",
+      "style-flip-3d",
+      "style-custom",
+      "style-emoji-drift",
+      "style-notepad",
+      "style-spotlight",
+      "style-word-zoom",
+      "style-swiss",
+      "style-brutalist",
+      "style-editorial",
+      "style-antidesign",
+      "style-acid",
+      "style-chrome",
+      "style-bubble",
+      "style-crt",
+      "style-synthwave",
+      "style-brush",
+      "style-zine",
+      "style-cue-card",
+      "style-comic",
+      "style-perspective-crawl",
+      "style-karaoke",
+      "style-title-sequence",
+      "style-ransom-note",
+      "style-letterpress",
+      "style-neon-tube",
+      "style-embroidery",
+      "style-origami",
+      "style-gobo",
+      "style-ripple",
+      "style-particle",
+      "style-split-flap",
+      "style-led-matrix",
+      "style-flip-dot",
+      "style-teletext",
+      "style-receipt",
+      "style-odometer",
+      "style-vertical-flow",
+      "style-calligraphy",
+      "style-woodblock",
+      "style-ascii",
+      "style-cutout",
+      "style-quiet-confession",
+      "style-memory-ripple",
+      "style-smoke-dissolve",
+      "style-ink-bleed",
+      "style-warm-vhs",
+      "style-slow-typewriter",
+      "style-ribbon-path",
+      "style-kaleidoscope",
+      "style-glitter-foil",
+      "style-chat-pop",
+      "style-sticker-peel",
+      "style-disco-facets",
+      "style-marquee-frame",
+      "style-dadaist-cutup",
+      "style-ransom-stop-motion",
+      "style-erasure-page",
+      "style-archival-clippings",
+      "style-camera-null-swing",
+      "style-script-serif",
+      "style-dark-chromatic-glow",
+      "style-stacked-swiss",
+      "style-wide-title-sequence",
+      "style-depth-masked",
+      "style-35mm-halation",
+      "style-rack-focus",
+      "style-world-callout",
+      "style-letterbox",
+      "style-diegetic-hud",
+      "style-chapter-slate",
+      "style-rain-glass",
+      "style-venetian-noir",
+      "style-slow-shutter",
+      "style-candlelight-vignette",
+      "style-orbit-drift",
+      "style-kinetic-callout",
+      "style-right-callout",
+      "style-stacked-echo"
+    ];
+    const defaultColors = Array(95).fill("#ffffff");
+    defaultColors[1] = "#fdf4ff";
+    defaultColors[72] = "#241d17";
+    defaultColors[66] = "#fef3c7";
+    defaultColors[67] = "#172033";
+    defaultColors[68] = "#172033";
+    defaultColors[69] = "#cffafe";
+    defaultColors[70] = "#fef08a";
+    defaultColors[73] = "#292521";
+    defaultColors[74] = "#25221e";
+    defaultColors[76] = "#fff7ed";
+    defaultColors[78] = "#111827";
+    defaultColors[81] = "#fff3e0";
+    defaultColors[83] = "#e0f2fe";
+    defaultColors[85] = "#e0f2fe";
+    defaultColors[87] = "#e7f2f7";
+    defaultColors[89] = "#f8fafc";
+    defaultColors[90] = "#f4e3c2";
+    defaultColors[91] = "#e0f2fe";
+    defaultColors[92] = "#f8fafc";
+    defaultColors[93] = "#f8fafc";
+    defaultColors[94] = "#f3f4f6";
+    const defaultShadow = "0 3px 14px rgba(0, 0, 0, 0.9)";
+    const effectShadows = Array(95).fill(defaultShadow);
+    effectShadows[0] = "0 4px 18px rgba(0, 0, 0, 0.9), 0 0 24px rgba(255, 255, 255, 0.25)";
+    effectShadows[1] = "0 0 8px rgba(232, 121, 249, 0.9), 0 0 22px rgba(192, 38, 211, 0.75), 0 4px 12px rgba(0, 0, 0, 0.95)";
+    effectShadows[2] = "4px 5px 0 rgba(15, 23, 42, 0.9)";
+    effectShadows[91] = "0 0 8px rgba(125, 211, 252, 0.82), 0 2px 8px #020617";
+    effectShadows[92] = "0 0 8px rgba(125, 211, 252, 0.78), 0 2px 8px #020617";
+    effectShadows[93] = "0 0 8px rgba(103, 232, 249, 0.72), 0 2px 8px #020617";
+    effectShadows[94] = "0 6px 24px rgba(0, 0, 0, 0.75)";
+
+    let settings = null;
+    let customColor = null;
+    let currentLyricText = "";
+    let saveTimer = null;
+    let changeRevision = 0;
+    let kineticPreviewScene = null;
+    let previewWebglEffects = null;
+
+    const controls = [
+      styleControl,
+      randomStyleControl,
+      favoriteStyleButton,
+      randomFavoritesOnlyControl,
+      previewOnOverlayButton,
+      sizeControl,
+      colorControl,
+      defaultColorButton,
+      animationsControl,
+      effectsControl,
+      customMotionControl,
+      customDirectionControl,
+      customDurationControl,
+      customStaggerControl,
+      customRotationControl,
+      customScaleControl,
+      customEasingControl
+    ];
+
+    for (const control of controls) control.disabled = true;
+
+    function updateColorPicker() {
+      colorControl.value = customColor || defaultColors[Number(styleControl.value)] || "#ffffff";
+    }
+
+    function renderRightCalloutPreview(text) {
+      const fragment = document.createDocumentFragment();
+      const words = text.split(/\s+/).filter(Boolean);
+      const count = words.length;
+      const topStart = 20;
+      const topEnd = 74;
+      const span = count > 1 ? (topEnd - topStart) / (count - 1) : 0;
+
+      words.forEach((word, index) => {
+        const node = document.createElement("span");
+        node.className = "right-callout-node";
+        node.textContent = word;
+        node.style.setProperty("--rc-top", `${count > 1 ? topStart + index * span : 48}%`);
+        node.style.setProperty("--rc-right", `${10 + (index % 2) * 8}%`);
+        node.style.setProperty("--rc-angle", `${index % 2 === 0 ? -12 : 12}deg`);
+        node.style.setProperty("--rc-delay", `${index * 85}ms`);
+        fragment.append(node);
+      });
+
+      preview.replaceChildren(fragment);
+    }
+
+    function renderStackedEchoPreview(text) {
+      const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+      const ignoredWords = new Set([
+        "THE", "A", "AN", "TO", "IN", "ON", "AT", "OF", "FOR",
+        "AND", "OR", "IS", "IT", "I", "MY", "YOUR"
+      ]);
+      let heroWord = words[words.length - 1] || "";
+      let bestScore = -1;
+      words.forEach((word, index) => {
+        const clean = word.replace(/[^\p{L}\p{N}']/gu, "");
+        if (!clean) return;
+        const score = clean.length
+          + (ignoredWords.has(clean.toLocaleUpperCase()) ? 0 : 3)
+          + (index === words.length - 1 ? 1.5 : 0);
+        if (score > bestScore) {
+          bestScore = score;
+          heroWord = clean.toLocaleUpperCase();
+        }
+      });
+
+      const column = document.createElement("div");
+      column.className = "stacked-echo-column";
+      column.setAttribute("aria-hidden", "true");
+      for (let index = 0; index < 6; index++) {
+        const ghost = document.createElement("div");
+        ghost.className = "stacked-echo-ghost";
+        ghost.textContent = heroWord;
+        column.append(ghost);
+      }
+
+      const wrap = document.createElement("div");
+      wrap.className = "stacked-echo-hero-wrap";
+      wrap.setAttribute("aria-hidden", "true");
+      const hero = document.createElement("div");
+      hero.className = "stacked-echo-hero";
+      hero.textContent = heroWord;
+      const underline = document.createElement("div");
+      underline.className = "stacked-echo-underline";
+      wrap.append(hero, underline);
+
+      const caption = document.createElement("div");
+      caption.className = "stacked-echo-caption";
+      caption.textContent = String(text || "").trim();
+      preview.replaceChildren(column, wrap, caption);
+    }
+
+    function updatePreview() {
+      const styleIndex = Number(styleControl.value);
+      const previewFontSize = styleIndex === 58
+        ? Math.round(Math.max(14, Math.min(22, Number(sizeControl.value) * 0.37)))
+        : Math.min(Number(sizeControl.value), 38);
+      sizeValue.textContent = styleIndex === 58
+        ? `${previewFontSize} px (quiet)`
+        : `${sizeControl.value} px`;
+      preview.style.fontSize = `${previewFontSize}px`;
+      preview.style.color = customColor || defaultColors[styleIndex] || "#ffffff";
+      preview.style.textShadow = effectsControl.checked ? effectShadows[styleIndex] || defaultShadow : "none";
+      preview.style.webkitTextStroke = effectsControl.checked && styleIndex === 2
+        ? "1.5px rgba(0, 0, 0, 0.85)"
+        : "0";
+      preview.className = `preview ${styles[styleIndex]}`;
+      previewStyleName.textContent = styleControl.options[styleControl.selectedIndex]?.textContent.trim()
+        || `Style ${styleIndex}`;
+      const previewText = currentLyricText || "Waiting for current lyric…";
+      if (kineticPreviewScene) {
+        kineticPreviewScene.kill();
+        kineticPreviewScene = null;
+      }
+      if (styleIndex === 92) {
+        kineticPreviewScene = createKineticCalloutScene(preview, previewText, {
+          animate: animationsControl.checked && effectsControl.checked
+        });
+      } else if (styleIndex === 93) {
+        renderRightCalloutPreview(previewText);
+      } else if (styleIndex === 94) {
+        renderStackedEchoPreview(previewText);
+      } else {
+        preview.textContent = previewText;
+      }
+      updatePreviewWebglEffect(styleIndex, previewText);
+      const favorites = Array.isArray(settings?.favoriteStyleIndexes) ? settings.favoriteStyleIndexes : [];
+      const isFavorite = favorites.includes(styleIndex);
+      favoriteStyleButton.textContent = isFavorite ? "★ Remove from favorites" : "☆ Favorite this style";
+      favoriteStyleButton.setAttribute("aria-pressed", String(isFavorite));
+      randomFavoritesOnlyControl.disabled = !randomStyleControl.checked || favorites.length === 0;
+      favoritesHint.textContent = favorites.length === 0
+        ? "Mark one or more styles as favorites before enabling favorites-only random mode."
+        : `${favorites.length} favorite style${favorites.length === 1 ? "" : "s"} available for random mode.`;
+      preview.classList.toggle("animation-disabled", !animationsControl.checked);
+      preview.classList.toggle("effects-disabled", !effectsControl.checked);
+      customControls.hidden = styleIndex !== 18;
+      const styleHints = {
+        37: "A left-to-right color wipe is paced across the time until the next lyric cue; it is not driven by audio analysis.",
+        58: "Petite muted serif text slowly fades into focus.",
+        59: "A soft water-like shimmer moves gently across the line.",
+        60: "Letters hold, then dissolve near the next synced lyric cue.",
+        61: "Soft edges mimic ink spreading on paper.",
+        62: "Muted sepia color and subtle tape scan lines.",
+        63: "Characters type across the remaining time before the next lyric cue.",
+        64: "Words form a floating wave across a curved baseline.",
+        65: "Mirrored lyric echoes move in kaleidoscope-like symmetry.",
+        66: "A metallic foil gradient shimmers with small star glints.",
+        67: "Lyrics pop up inside a rounded notification bubble.",
+        68: "Individual word stickers peel onto the screen.",
+        69: "Iridescent facets and sparkle glints evoke a disco ball.",
+        70: "The current lyric repeats around a moving four-edge marquee.",
+        71: "Cut-up word fragments land on uneven paper strips.",
+        72: "Letters jitter into place with stepped stop-motion timing.",
+        73: "A warm book page frames lyrics with redaction marks.",
+        74: "Words appear as mixed-font archival paper clippings.",
+        75: "A slow 3D camera-null swing moves the lyric plane.",
+        76: "Alternating words contrast handwritten script and formal serif.",
+        77: "Dark red/cyan chromatic edges pulse around the lyric.",
+        78: "Words stack into sharp, offset Swiss-style blocks.",
+        79: "A wide-tracked title eases into focus.",
+        80: "Stylized silhouette masking only; no live subject/depth tracking.",
+        81: "Warm film halation blooms with a moving flare.",
+        82: "The lyric racks from soft blur into focus.",
+        83: "A faux 3D callout with a leader line; no world tracking.",
+        84: "Black letterbox bars frame subtitle-style lyrics.",
+        85: "Corner HUD labels frame the lyric like a diegetic display.",
+        86: "A dark full-frame chapter card reveals the lyric.",
+        87: "Rain streaks and cool condensation glints drift over frosted glass.",
+        88: "Hard horizontal shadow bands evoke venetian blinds in a noir scene.",
+        89: "Soft red/cyan exposure ghosts trail the lyric like a slow shutter.",
+        90: "A warm candle glow flickers inside a deep low-key vignette.",
+        91: "The lyric floats gently while a small light orbits around it.",
+        92: "Rotated lyric callouts travel across the overlay with moving pointer lines; the motion is decorative, not object-tracked.",
+        93: "Words appear in staggered callouts down the right side, each with a pointer and pulsing marker.",
+        94: "A bold keyword sits over stacked ghost echoes, with a full-line caption and rotating red accents."
+      };
+      styleHint.textContent = styleHints[styleIndex] || "";
+      styleHint.hidden = !styleHints[styleIndex];
+      updateCustomValueLabels();
+    }
+
+    function updatePreviewWebglEffect(styleIndex, text) {
+      if (!previewWebglEffects && [45, 46, 87, 89].includes(styleIndex) && effectsControl.checked) {
+        try {
+          previewWebglEffects = createLyricWebglEffects(previewFrame, preview);
+        } catch (error) {
+          console.error("Could not initialize WebGL preview:", error);
+          saveStatus.textContent = `GPU preview unavailable: ${error.message}`;
+        }
+      }
+      previewWebglEffects?.setStyle(styleIndex, text, {
+        animate: animationsControl.checked,
+        effects: effectsControl.checked
+      });
+    }
+
+    function updateCustomValueLabels() {
+      document.getElementById("custom-duration-value").textContent = `${Number(customDurationControl.value).toFixed(2)} s`;
+      document.getElementById("custom-stagger-value").textContent = `${customStaggerControl.value} ms`;
+      document.getElementById("custom-rotation-value").textContent = `${customRotationControl.value}°`;
+      document.getElementById("custom-scale-value").textContent = `${customScaleControl.value}%`;
+    }
+
+    function populate(nextSettings) {
+      if (!nextSettings) return;
+      settings = nextSettings;
+      for (const control of controls) control.disabled = false;
+      settings.favoriteStyleIndexes = Array.isArray(settings.favoriteStyleIndexes)
+        ? settings.favoriteStyleIndexes.filter((index) => Number.isInteger(index) && index >= 23 && index <= 94)
+        : [];
+      settings.randomizeFavoritesOnly = settings.randomizeFavoritesOnly === true;
+      customColor = settings.color;
+      styleControl.value = String(settings.styleIndex);
+      if (typeof settings.randomStyleEnabled === "boolean") {
+        randomStyleControl.checked = settings.randomStyleEnabled;
+      }
+      randomFavoritesOnlyControl.checked = settings.randomizeFavoritesOnly;
+      sizeControl.value = String(settings.fontSize);
+      animationsControl.checked = settings.animationsEnabled;
+      effectsControl.checked = settings.effectsEnabled;
+      const motion = settings.customMotion || {};
+      customMotionControl.value = motion.motion || "slide";
+      customDirectionControl.value = motion.direction || "left";
+      customDurationControl.value = String(motion.duration || 0.65);
+      customStaggerControl.value = String(motion.staggerMs ?? 70);
+      customRotationControl.value = String(motion.rotation ?? 0);
+      customScaleControl.value = String(Math.round((motion.scale || 0.8) * 100));
+      customEasingControl.value = motion.easing || "spring";
+      updateColorPicker();
+      updatePreview();
+    }
+
+    function collectSettings() {
+      return {
+        styleIndex: Number(styleControl.value),
+        randomStyleEnabled: randomStyleControl.checked,
+        favoriteStyleIndexes: settings?.favoriteStyleIndexes || [],
+        randomizeFavoritesOnly: randomFavoritesOnlyControl.checked,
+        fontSize: Number(sizeControl.value),
+        color: customColor,
+        animationsEnabled: animationsControl.checked,
+        effectsEnabled: effectsControl.checked,
+        customMotion: {
+          motion: customMotionControl.value,
+          direction: customDirectionControl.value,
+          duration: Number(customDurationControl.value),
+          staggerMs: Number(customStaggerControl.value),
+          rotation: Number(customRotationControl.value),
+          scale: Number(customScaleControl.value) / 100,
+          easing: customEasingControl.value
+        }
+      };
+    }
+
+    async function saveSettings(revision) {
+      saveStatus.textContent = "Applying and saving…";
+      try {
+        const candidate = collectSettings();
+        const savedSettings = await ipcRenderer.invoke("set-appearance-settings", candidate);
+        if (revision !== changeRevision) return;
+        if (
+          candidate.randomStyleEnabled
+          && (!savedSettings || savedSettings.randomStyleEnabled !== true)
+        ) {
+          throw new Error("The running app did not accept random style. Restart the app, then try again.");
+        }
+        settings = savedSettings;
+        populate(settings);
+        saveStatus.textContent = "Saved — the overlay is updated.";
+      } catch (err) {
+        console.error("Failed to save appearance settings:", err);
+        saveStatus.textContent = err.message || "Could not save settings. Check the app console.";
+      }
+    }
+
+    function scheduleSave() {
+      if (!settings) return;
+      const revision = ++changeRevision;
+      updatePreview();
+      saveStatus.textContent = "Applying…";
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => saveSettings(revision), 180);
+    }
+
+    styleControl.addEventListener("change", () => {
+      updateColorPicker();
+      scheduleSave();
+    });
+    randomStyleControl.addEventListener("change", scheduleSave);
+    randomFavoritesOnlyControl.addEventListener("change", scheduleSave);
+    favoriteStyleButton.addEventListener("click", () => {
+      if (!settings) return;
+      const styleIndex = Number(styleControl.value);
+      const favorites = new Set(settings.favoriteStyleIndexes || []);
+      if (favorites.has(styleIndex)) {
+        favorites.delete(styleIndex);
+      } else {
+        favorites.add(styleIndex);
+      }
+      settings.favoriteStyleIndexes = [...favorites].sort((a, b) => a - b);
+      if (settings.favoriteStyleIndexes.length === 0) {
+        randomFavoritesOnlyControl.checked = false;
+      }
+      scheduleSave();
+    });
+    previewOnOverlayButton.addEventListener("click", async () => {
+      try {
+        await ipcRenderer.invoke("preview-style-on-overlay", Number(styleControl.value));
+        saveStatus.textContent = "Preview sent to the overlay.";
+      } catch (err) {
+        console.error("Could not preview style on overlay:", err);
+        saveStatus.textContent = err.message || "Could not preview style on overlay.";
+      }
+    });
+    sizeControl.addEventListener("input", scheduleSave);
+    colorControl.addEventListener("input", () => {
+      customColor = colorControl.value;
+      scheduleSave();
+    });
+    animationsControl.addEventListener("change", scheduleSave);
+    effectsControl.addEventListener("change", scheduleSave);
+    for (const control of [
+      customMotionControl,
+      customDirectionControl,
+      customDurationControl,
+      customStaggerControl,
+      customRotationControl,
+      customScaleControl,
+      customEasingControl
+    ]) {
+      control.addEventListener(control.type === "range" ? "input" : "change", scheduleSave);
+    }
+    defaultColorButton.addEventListener("click", () => {
+      customColor = null;
+      updateColorPicker();
+      scheduleSave();
+    });
+
+    ipcRenderer.on("appearance-settings", (_event, nextSettings) => {
+      populate(nextSettings);
+    });
+    ipcRenderer.on("current-lyric-preview", (_event, text) => {
+      currentLyricText = typeof text === "string" ? text : "";
+      updatePreview();
+    });
+
+    window.addEventListener("beforeunload", () => {
+      if (kineticPreviewScene) kineticPreviewScene.kill();
+      previewWebglEffects?.dispose();
+    });
+
+    ipcRenderer.invoke("get-appearance-settings")
+      .then(populate)
+      .catch((err) => {
+        console.error("Failed to load appearance settings:", err);
+        saveStatus.textContent = "Could not load saved settings.";
+      });
+
+    ipcRenderer.invoke("get-current-lyric-preview")
+      .then((text) => {
+        currentLyricText = typeof text === "string" ? text : "";
+        updatePreview();
+      })
+      .catch((err) => {
+        console.error("Could not load current lyric preview:", err);
+      });
+  </script>
+</body>
+</html>
